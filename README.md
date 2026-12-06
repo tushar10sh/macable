@@ -1,3 +1,5 @@
+<p align="center"><img src="Resources/AppIcon.png" width="128" alt="Macable app icon"></p>
+
 # Macable
 
 A macOS menu-bar app that tells you what every USB-C cable, charger and device plugged into your Mac can do, and why it might not be living up to it.
@@ -72,6 +74,7 @@ Needs macOS 14+ and Swift 5.10+ (Command Line Tools are enough; Xcode isn't need
 ./scripts/build-app.sh          # → build/Macable.app and build/macable (CLI)
 open build/Macable.app
 ./scripts/test.sh               # unit tests (PD decoding + diagnostics rules)
+swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns (drawn in code)
 ```
 
 To use it as a regular app, copy `build/Macable.app` to `/Applications`. The bundle is ad-hoc signed.
