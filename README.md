@@ -10,6 +10,16 @@ Macable reads the IORegistry: the Apple silicon USB-C port controllers (`AppleHP
   <img src="docs/screenshots/menu.png" width="380" alt="Menu-bar panel showing each port, what's connected, link speed, cable rating and charging">
 </p>
 
+## Download
+
+**[Download Macable 1.0.0](https://github.com/tushar10sh/macable/releases/download/v1.0.0/Macable-1.0.0.zip)**: universal app for Apple silicon and Intel, macOS 14 or later. You can also get the [command-line tool](https://github.com/tushar10sh/macable/releases/download/v1.0.0/macable-cli-1.0.0.zip) and the [checksums](https://github.com/tushar10sh/macable/releases/download/v1.0.0/SHA256SUMS.txt). All releases are on the [releases page](https://github.com/tushar10sh/macable/releases/latest).
+
+Unzip the app and move it to `/Applications`. It is ad-hoc signed but not notarized, so macOS blocks the first launch. To open it, right-click it and choose **Open**, or run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Macable.app
+```
+
 ## Screenshots
 
 **Overview**: every port at a glance, with the active link, cable rating and charging status.
