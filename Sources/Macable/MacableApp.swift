@@ -30,8 +30,8 @@ struct MacableApp: App {
             MainWindow()
                 .environment(model)
                 .frame(minWidth: 860, minHeight: 560)
-                .onAppear { NSApp.setActivationPolicy(.regular); NSApp.activate(ignoringOtherApps: true) }
-                .onDisappear { NSApp.setActivationPolicy(.accessory) }
+                .onAppear { model.surfaceAppeared("window"); NSApp.setActivationPolicy(.regular); NSApp.activate(ignoringOtherApps: true) }
+                .onDisappear { model.surfaceDisappeared("window"); NSApp.setActivationPolicy(.accessory) }
         }
         .defaultSize(width: 1080, height: 720)
         .commands {

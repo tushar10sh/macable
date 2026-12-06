@@ -67,6 +67,8 @@ struct MenuContentView: View {
         }
         .padding(14)
         .frame(width: 380)
+        .onAppear { model.surfaceAppeared("menu") }
+        .onDisappear { model.surfaceDisappeared("menu") }
     }
 
     private func open() {

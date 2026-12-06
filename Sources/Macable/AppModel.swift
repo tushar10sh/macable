@@ -34,6 +34,9 @@ final class AppModel {
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private var watcher: RegistryWatcher?
     @ObservationIgnored private var timer: Timer?
+    /// On-screen surfaces (main window, menu-bar panel). Live polling runs only while one is visible;
+    /// otherwise IOKit notifications alone keep the snapshot and menu-bar icon current.
+    @ObservationIgnored private var visibleSurfaces: Set<String> = []
     @ObservationIgnored private var connectTimes: [String: [Date]] = [:]
     @ObservationIgnored private var notifiedFindingIDs: Set<String> = []
     @ObservationIgnored private var lastCIOState: [String: Bool] = [:]
@@ -56,15 +59,29 @@ final class AppModel {
             MainActor.assumeIsolated { self?.refresh(trigger: .registry) }
         }
         watcher?.start()
-        startTimer()
         refreshThunderbolt()
         if notifyOnIssues { requestNotificationPermission() }
     }
 
     enum Trigger { case registry, timer, manual }
 
+    func surfaceAppeared(_ name: String) {
+        let wasHidden = visibleSurfaces.isEmpty
+        visibleSurfaces.insert(name)
+        guard wasHidden else { return }
+        refresh(trigger: .timer)   // catch up on battery/power readings that weren't polled while hidden
+        startTimer()
+    }
+
+    func surfaceDisappeared(_ name: String) {
+        visibleSurfaces.remove(name)
+        if visibleSurfaces.isEmpty { timer?.invalidate(); timer = nil }
+    }
+
     private func startTimer() {
         timer?.invalidate()
+        timer = nil
+        guard !visibleSurfaces.isEmpty else { return }
         timer = Timer.scheduledTimer(withTimeInterval: max(1, pollInterval), repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh(trigger: .timer) }
         }

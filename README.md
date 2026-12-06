@@ -106,6 +106,23 @@ Sources/macable-cli/   Command-line front end
 Tests/                 swift-testing unit tests
 ```
 
+## Resource usage
+
+Macable polls only while its window or menu-bar panel is open. The rest of the time it waits for IOKit notifications (plug and unplug, link changes, power-source and battery changes) and uses no CPU.
+
+Measured idle in the menu bar, with no windows open, on a MacBook Air (Apple silicon, macOS 26.7). Each app was sampled for 2 minutes with `top` (25 samples, 5 s apart, after warm-up); memory is from `footprint`:
+
+| | Macable 1.0.0 | WhatCable 1.5.1 |
+|---|---|---|
+| Average CPU | 0.04% | 0.05% |
+| Peak CPU | 0.3% | 0.4% |
+| Memory (footprint) | 15 MB | 16 MB |
+| Idle wakeups per sample | ~11 | ~23 |
+| Energy impact (`top` power) | 0.04 | 0.06 |
+| App size on disk | 3.5 MB | 83 MB (universal binary) |
+
+These are rough figures from a single run on one machine. WhatCable's idle wakeups ranged from ~11 to ~23 across runs. While Macable's window or panel is open, it refreshes power and battery readings every 3 s (adjustable in Settings), so it uses more then.
+
 ## Limitations
 
 - Per-port data (transports, e-markers, PD identities) comes from Apple silicon port controllers. On Intel Macs, Macable shows only USB devices, power and battery.
