@@ -18,8 +18,7 @@ enum DebugSnapshot {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // let the Thunderbolt query land
             for (name, item) in items {
-                model.selection = item
-                render(AnyView(MainWindow().environment(model)), size: CGSize(width: 1100, height: 1400), to: dir.appendingPathComponent("\(name).png"))
+                render(AnyView(SectionView(item: item).environment(model)), size: CGSize(width: 900, height: 2400), to: dir.appendingPathComponent("\(name).png"))
             }
             render(AnyView(MenuContentView().environment(model)), size: CGSize(width: 380, height: 600), to: dir.appendingPathComponent("menu.png"))
             print("Snapshots written to \(dir.path)")
@@ -38,7 +37,29 @@ enum DebugSnapshot {
         RunLoop.main.run(until: Date().addingTimeInterval(0.6))
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)
-        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        let out = cropToContent(rep) ?? rep
+        try? out.representation(using: .png, properties: [:])?.write(to: url)
         window.orderOut(nil)
+    }
+
+    /// Trims rows at the top and bottom that are plain background, keeping a small margin.
+    static func cropToContent(_ rep: NSBitmapImageRep) -> NSBitmapImageRep? {
+        let w = rep.pixelsWide, h = rep.pixelsHigh
+        guard w > 0, h > 0, let bg = rep.colorAt(x: w - 1, y: h - 1) else { return nil }
+        func rowIsBackground(_ y: Int) -> Bool {
+            stride(from: 0, to: w, by: 2).allSatisfy { x in
+                guard let c = rep.colorAt(x: x, y: y) else { return true }
+                return abs(c.redComponent - bg.redComponent) < 0.02 && abs(c.greenComponent - bg.greenComponent) < 0.02
+                    && abs(c.blueComponent - bg.blueComponent) < 0.02
+            }
+        }
+        var top = 0, bottom = h - 1
+        while top < h && rowIsBackground(top) { top += 1 }
+        while bottom > top && rowIsBackground(bottom) { bottom -= 1 }
+        guard top < bottom else { return nil }
+        let margin = Int(rep.size.height > 0 ? Double(h) / rep.size.height * 16 : 16)
+        top = max(0, top - margin); bottom = min(h - 1, bottom + margin)
+        guard let cg = rep.cgImage?.cropping(to: CGRect(x: 0, y: top, width: w, height: bottom - top + 1)) else { return nil }
+        return NSBitmapImageRep(cgImage: cg)
     }
 }

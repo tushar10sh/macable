@@ -4,6 +4,30 @@ A macOS menu-bar app that tells you what every USB-C cable, charger and device p
 
 Macable reads the IORegistry: the Apple silicon USB-C port controllers (`AppleHPMInterface`), the `IOPortTransportState*` services, the USB Power Delivery identities (`SOP`, `SOP'`, `SOP''`), the power sources, the USB device tree and the battery and charger. It decodes the raw USB-PD VDOs itself.
 
+<p align="center">
+  <img src="docs/screenshots/menu.png" width="380" alt="Menu-bar panel showing each port, what's connected, link speed, cable rating and charging">
+</p>
+
+## Screenshots
+
+**Overview**: every port at a glance, with the active link, cable rating and charging status.
+
+![Overview](docs/screenshots/overview.png)
+
+**Port detail**: weakest-link view (Mac → cable → device → negotiated link), connection state and the decoded cable e-marker.
+
+![USB-C port detail](docs/screenshots/port.png)
+
+**Power & Battery**: adapter power levels, live power flow and battery health.
+
+![Power and battery](docs/screenshots/power.png)
+
+**Diagnostics**
+
+![Diagnostics](docs/screenshots/diagnostics.png)
+
+Screenshots are produced by the app itself: `Macable --snapshot docs/screenshots`.
+
 ## Features
 
 **Per port (USB-C and MagSafe)**

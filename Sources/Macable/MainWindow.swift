@@ -41,18 +41,7 @@ struct MainWindow: View {
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 230)
         } detail: {
-            Group {
-                switch model.selection ?? .overview {
-                case .overview: OverviewView()
-                case .port(let id):
-                    if let p = model.snapshot.port(id) { PortDetailView(port: p) } else { ContentUnavailableView("Port not found", systemImage: "questionmark") }
-                case .power: PowerView()
-                case .usb: USBDevicesView()
-                case .diagnostics: DiagnosticsView()
-                case .events: EventLogView()
-                case .raw: RawRegistryView()
-                }
-            }
+            SectionView(item: model.selection ?? .overview)
             .toolbar {
                 ToolbarItemGroup {
                     if model.isRefreshingThunderbolt { ProgressView().controlSize(.small) }
@@ -65,6 +54,25 @@ struct MainWindow: View {
                     } label: { Label("Share", systemImage: "square.and.arrow.up") }
                 }
             }
+        }
+    }
+}
+
+/// The detail pane for one sidebar item.
+struct SectionView: View {
+    @Environment(AppModel.self) private var model
+    var item: SidebarItem
+
+    var body: some View {
+        switch item {
+        case .overview: OverviewView()
+        case .port(let id):
+            if let p = model.snapshot.port(id) { PortDetailView(port: p) } else { ContentUnavailableView("Port not found", systemImage: "questionmark") }
+        case .power: PowerView()
+        case .usb: USBDevicesView()
+        case .diagnostics: DiagnosticsView()
+        case .events: EventLogView()
+        case .raw: RawRegistryView()
         }
     }
 }
